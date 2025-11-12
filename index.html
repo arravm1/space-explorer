@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Space Explorer — A Student Project</title>
+  <meta name="description" content="Learn about the planets, calculate your weight on each, take a planet personality quiz, and watch simple orbits.">
+  <style>
+    /* ---------------- Base / Layout ---------------- */
+    *, *::before, *::after { box-sizing: border-box; }
+    :root {
+      --ink:#111; --muted:#666; --line:#e9e9e9; --bg:#ffffff; --chip:#f5f7ff;
+      --accent:#3a60ff;
+    }
+    html, body { margin:0; padding:0; background:var(--bg); color:var(--ink); font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; line-height:1.5; }
+    a { color: inherit; text-decoration: none; }
+    .container { width:min(1100px,92%); margin:0 auto; }
+
+    header { position: sticky; top:0; background:#fff; border-bottom:1px solid var(--line); z-index:10; }
+    nav { display:flex; align-items:center; justify-content:space-between; padding:.8rem 0; }
+    nav .links { display:flex; gap:.6rem; flex-wrap:wrap; }
+    nav .links a { padding:.4rem .6rem; border-radius:.4rem; }
+    nav .links a:hover, nav .links a:focus { background:#f4f4f4; }
+
+    main section { padding:2rem 0; scroll-margin-top:72px; }
+    h1 { font-size: clamp(1.6rem, 4vw, 2.4rem); margin:0 0 .4rem; }
+    h2 { font-size: clamp(1.2rem, 3vw, 1.6rem); margin:0 0 .6rem; }
+    p { margin:.2rem 0 .8rem; color:#333; }
+
+    /* ---------------- Hero ---------------- */
+    .hero { display:grid; gap:1rem; align-items:center; grid-template-columns: 1.1fr .9fr; }
+    @media (max-width: 800px){ .hero { grid-template-columns:1fr; } }
+    .cta { display:inline-block; padding:.6rem 1rem; border:1px solid #000; border-radius:.5rem; }
+    .cta:hover { background:#000; color:#fff; }
+
+    /* ---------------- Orbit Demo ---------------- */
+    .sky { background: radial-gradient(circle at 50% 40%, #f7fbff, #eaf1ff); border:1px solid var(--line); border-radius:.8rem; padding:1rem; }
+    .orbit-wrap { display:flex; justify-content:center; align-items:center; aspect-ratio:1/1; width:100%; max-width:420px; margin:0 auto; }
+    .orbits { position:relative; width:100%; height:100%; }
+    .sun { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:46px; height:46px; border-radius:50%; background:#ffcc33; box-shadow:0 0 22px #ffd45c; }
+    .ring { position:absolute; border:1px dashed #bcd; border-radius:50%; left:50%; top:50%; transform:translate(-50%,-50%); }
+    /* simple planet dots on rings (pure CSS animation) */
+    .dot { position:absolute; width:14px; height:14px; border-radius:50%; background:#5a7cff; top:50%; left:50%; transform-origin:0 -1px; animation:spin linear infinite; }
+    .mercury { animation-duration:6s; background:#9e9e9e; }
+    .venus   { animation-duration:10s; background:#d7a35f; }
+    .earth   { animation-duration:12s; background:#4a90e2; }
+    .mars    { animation-duration:15s; background:#c45b42; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ---------------- Cards / Grid ---------------- */
+    .grid { display:grid; gap:1rem; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+    .card { border:1px solid var(--line); border-radius:.7rem; background:#fff; overflow:hidden; display:flex; flex-direction:column; }
+    .card .body { padding: .9rem; }
+    .chip { display:inline-block; background:var(--chip); padding:.2rem .5rem; border-radius:999px; font-size:.85rem; color:#2a3a88; }
+
+    /* ---------------- Tools ---------------- */
+    .panel { border:1px solid var(--line); border-radius:.7rem; padding:1rem; }
+    label { display:block; margin:.5rem 0 .2rem; }
+    input, select, button { font:inherit; padding:.55rem .6rem; border:1px solid #ccc; border-radius:.45rem; width:100%; }
+    button { cursor:pointer; }
+    button:hover { background:#111; color:#fff; border-color:#111; }
+    .result { margin-top:.6rem; font-weight:600; }
+
+    /* ---------------- Footer ---------------- */
+    footer { border-top:1px solid var(--line); padding:1rem 0; color:var(--muted); font-size:.95rem; }
+
+    /* Accessibility */
+    :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  </style>
+</head>
+<body>
+<header>
+  <div class="container">
+    <nav aria-label="Primary">
+      <strong>Space Explorer</strong>
+      <div class="links">
+        <a href="#planets">Planets</a>
+        <a href="#tools">Weight Calc</a>
+        <a href="#quiz">Quiz</a>
+        <a href="#about">About</a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- HERO -->
+  <section class="container">
+    <div class="hero">
+      <div>
+        <h1>Explore Our Solar System</h1>
+        <p>Quick facts about the planets, a weight calculator, a personality quiz, and a simple orbit demo—built by a student with a little AI help.</p>
+        <a class="cta" href="#planets">Start with Planets</a>
+      </div>
+      <!-- Simple orbit animation (no images) -->
+      <div class="sky" aria-label="Simple orbit animation">
+        <div class="orbit-wrap">
+          <div class="orbits" role="img" aria-label="Sun with Mercury, Venus, Earth, Mars">
+            <div class="sun" title="Sun"></div>
+            <!-- rings -->
+            <div class="ring" style="width:110px; height:110px;"></div>
+            <div class="ring" style="width:170px; height:170px;"></div>
+            <div class="ring" style="width:230px; height:230px;"></div>
+            <div class="ring" style="width:300px; height:300px;"></div>
+            <!-- dots positioned on rings -->
+            <div class="dot mercury" style="margin-top:-55px;"></div>
+            <div class="dot venus"   style="margin-top:-85px;"></div>
+            <div class="dot earth"   style="margin-top:-115px;"></div>
+            <div class="dot mars"    style="margin-top:-150px;"></div>
+          </div>
+        </div>
+        <p style="text-align:center; margin:.4rem 0 0; color:#2a3a88;"><span class="chip">Live: orbits (not to scale)</span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PLANET CARDS -->
+  <section id="planets">
+    <div class="container">
+      <h2>Planets at a Glance</h2>
+      <p>Facts are simplified for a school project. Distances are average and not to scale.</p>
+      <div id="planet-grid" class="grid" role="list"></div>
+    </div>
+  </section>
+
+  <!-- TOOLS: Weight on a Planet -->
+  <section id="tools">
+    <div class="container">
+      <h2>Weight on Another World</h2>
+      <div class="panel" aria-live="polite">
+        <p>Enter your weight on Earth and pick a planet. The calculator uses each world’s surface gravity relative to Earth.</p>
+        <label for="earthWeight">Your weight on Earth (kg)</label>
+        <input id="earthWeight" type="number" min="1" step="0.1" placeholder="e.g., 40" />
+        <label for="planetPick">Choose planet</label>
+        <select id="planetPick"></select>
+        <button id="calcWeight" type="button">Calculate</button>
+        <div id="weightResult" class="result" role="status" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUIZ -->
+  <section id="quiz">
+    <div class="container">
+      <h2>Which Planet Are You?</h2>
+      <div class="panel">
+        <form id="quizForm">
+          <p><strong>1)</strong> Your ideal day is…</p>
+          <label><input type="radio" name="q1" value="A"> Fast-paced and exciting</label>
+          <label><input type="radio" name="q1" value="B"> Calm, warm, and comfy</label>
+          <label><input type="radio" name="q1" value="C"> Balanced: a bit of work, a bit of fun</label>
+          <label><input type="radio" name="q1" value="D"> Adventurous and a little risky</label>
+
+          <p><strong>2)</strong> Pick a color vibe:</p>
+          <label><input type="radio" name="q2" value="A"> Fiery red/orange</label>
+          <label><input type="radio" name="q2" value="B"> Golden/yellow</label>
+          <label><input type="radio" name="q2" value="C"> Blue/green</label>
+          <label><input type="radio" name="q2" value="D"> Cool gray</label>
+
+          <p><strong>3)</strong> Choose a motto:</p>
+          <label><input type="radio" name="q3" value="A"> “Speed first.”</label>
+          <label><input type="radio" name="q3" value="B"> “I like it hot.”</label>
+          <label><input type="radio" name="q3" value="C"> “Life needs balance.”</label>
+          <label><input type="radio" name="q3" value="D"> “Small but mighty.”</label>
+
+          <button type="button" id="gradeQuiz">Find my planet</button>
+          <div id="quizResult" class="result" role="status" aria-live="polite"></div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT / CREDITS -->
+  <section id="about">
+    <div class="container">
+      <h2>About This Project</h2>
+      <p><strong>Student:</strong> <em>Your Name</em> • <strong>Class:</strong> <em>Grade 6/7</em></p>
+      <p><small>This page was built with basic HTML/CSS/JS. An AI assistant helped structure the sections, generate explanations, and write small pieces of code. The student reviewed and edited everything.</small></p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container">
+    <p>© 2025 Space Explorer • Educational project. Data simplified; not to scale.</p>
+  </div>
+</footer>
+
+<script>
+/* ===========================
+   Planet data (simplified)
+   =========================== */
+const PLANETS = [
+  { name:"Mercury", emoji:"☿️", gravity:0.38, diameter_km:4879, distance_au:0.39,
+    blurb:"Smallest planet, closest to the Sun. Daytime is scorching, nights are freezing." },
+  { name:"Venus", emoji:"♀️", gravity:0.91, diameter_km:12104, distance_au:0.72,
+    blurb:"Similar size to Earth but with a thick, hot atmosphere—hottest planet overall." },
+  { name:"Earth", emoji:"🌍", gravity:1.00, diameter_km:12756, distance_au:1.00,
+    blurb:"Our home. The only known world with life and liquid water on the surface." },
+  { name:"Mars", emoji:"♂️", gravity:0.38, diameter_km:6779, distance_au:1.52,
+    blurb:"The Red Planet—cold deserts, giant volcanoes, and rovers exploring." },
+  { name:"Jupiter", emoji:"♃", gravity:2.34, diameter_km:139820, distance_au:5.20,
+    blurb:"Gas giant with the Great Red Spot. Strong gravity and dozens of moons." },
+  { name:"Saturn", emoji:"♄", gravity:1.06, diameter_km:116460, distance_au:9.58,
+    blurb:"Famous for its rings. Another gas giant with a thick atmosphere." },
+  { name:"Uranus", emoji:"♅", gravity:0.92, diameter_km:50724, distance_au:19.20,
+    blurb:"An ice giant that rotates on its side—unique tilt." },
+  { name:"Neptune", emoji:"♆", gravity:1.19, diameter_km:49244, distance_au:30.05,
+    blurb:"Deep blue ice giant with the fastest winds in the solar system." },
+];
+
+/* ===========================
+   Build Planet Cards
+   =========================== */
+const grid = document.getElementById('planet-grid');
+grid.setAttribute('role','list');
+for (const p of PLANETS) {
+  const card = document.createElement('article');
+  card.className = 'card';
+  card.setAttribute('role','listitem');
+  card.innerHTML = `
+    <div class="body">
+      <h3 style="margin:.2rem 0 .2rem;">${p.emoji} ${p.name}</h3>
+      <p>${p.blurb}</p>
+      <p>
+        <span class="chip" title="Approximate average distance from the Sun">Distance: ${p.distance_au.toFixed(2)} AU</span>
+        <span class="chip" title="Equatorial diameter">Diameter: ${p.diameter_km.toLocaleString()} km</span>
+        <span class="chip" title="Surface gravity relative to Earth">Gravity: ${p.gravity.toFixed(2)}g</span>
+      </p>
+    </div>
+  `;
+  grid.appendChild(card);
+}
+
+/* ===========================
+   Weight Calculator
+   =========================== */
+const pick = document.getElementById('planetPick');
+for (const p of PLANETS) {
+  const op = document.createElement('option');
+  op.value = p.name;
+  op.textContent = p.name;
+  pick.appendChild(op);
+}
+document.getElementById('calcWeight').addEventListener('click', () => {
+  const kg = parseFloat(document.getElementById('earthWeight').value);
+  const sel = PLANETS.find(x => x.name === pick.value);
+  const result = document.getElementById('weightResult');
+  if (!kg || kg <= 0) { result.textContent = 'Enter a valid Earth weight (kg).'; return; }
+  if (!sel) { result.textContent = 'Pick a planet.'; return; }
+  const other = kg * sel.gravity;
+  result.textContent = `On ${sel.name}, you would weigh approximately ${other.toFixed(1)} kg.`;
+});
+
+/* ===========================
+   Personality Quiz
+   (lightweight, just for fun)
+   =========================== */
+document.getElementById('gradeQuiz').addEventListener('click', () => {
+  const get = q => (document.querySelector(`input[name="${q}"]:checked`)||{}).value;
+  const a = get('q1'), b = get('q2'), c = get('q3');
+  const tally = { A:0, B:0, C:0, D:0 };
+  [a,b,c].forEach(v => { if (tally[v] !== undefined) tally[v]++; });
+  // Map highest score to a planet "vibe"
+  // A = Mars/Jupiter (bold/speed), B = Venus (warm), C = Earth (balanced), D = Mercury (small/mighty)
+  let vibe = 'Earth';
+  let note = 'Balanced, curious, adaptable.';
+  const topKey = Object.keys(tally).sort((x,y)=>tally[y]-tally[x])[0];
+  if (topKey==='A'){ vibe='Mars'; note='Driven and adventurous. You like momentum.'; }
+  if (topKey==='B'){ vibe='Venus'; note='You enjoy comfort, warmth, and aesthetics.'; }
+  if (topKey==='C'){ vibe='Earth'; note='Grounded, friendly, team player energy.'; }
+  if (topKey==='D'){ vibe='Mercury'; note='Quick, sharp, efficient—small but powerful.'; }
+  document.getElementById('quizResult').textContent = `You’re most like ${vibe}! ${note}`;
+});
+</script>
+</body>
+</html>
